@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Поздравление для Насти</title>
+<style>
+  :root{--overlay:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.45));--card:rgba(20,20,28,.82);--btn:#545487;--btn-h:#6f6fb1;--muted:#b8c0ff}
+  *{box-sizing:border-box} html,body{margin:0;height:100%;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,Inter,Arial}
+  body{color:#fff;background:#000}
+  .stage{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto auto;gap:12px}
+  .media{position:relative;inset:0;overflow:hidden;background:#0c0f1a}
+  .media::after{content:"";position:absolute;inset:0;background:var(--overlay);pointer-events:none}
+  .media img,.media video{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:100vw;height:100svh;max-width:100%;max-height:100%;
+    object-fit:contain;display:none;background:#000;opacity:0;transition:opacity .35s ease
+  }
+  .media .show{display:block}
+  .media .fade-in{opacity:1}
+  .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#889;transition:opacity .35s}
+  .card{margin:0 14px 8px;background:var(--card);backdrop-filter:blur(4px);border-radius:16px;padding:14px 16px;
+        text-align:center;font-size:clamp(16px,2.4vw,20px);box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:1;transition:opacity .35s}
+  .title{margin:10px auto 0;font-weight:700;font-size:clamp(20px,4vw,32px);text-align:center;color:#fff}
+  .controls{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .btn{border:0;padding:12px 18px;border-radius:14px;font-size:16px;color:#fff;background:var(--btn);cursor:pointer;
+       box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s,background .15s}
+  .btn:hover{background:var(--btn-h)} .btn:active{transform:translateY(1px) scale(.99)}
+  .label{font-size:14px;color:var(--muted)} input[type="range"]{width:160px}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="media" id="media">
+      <img id="img" alt="">
+      <video id="video" playsinline controls></video>
+      <div class="placeholder" id="ph">Нажми/кликни, чтобы начать 🎉</div>
+    </div>
+
+    <div class="card" id="text">Привет, Настя! 💛</div>
+
+    <div class="controls">
+      <button class="btn" id="nextBtn" type="button">Дальше ▶</button>
+      <button class="btn" id="pp" type="button">⏯ Музыка</button>
+      <span class="label">Громкость</span>
+      <input id="vol" type="range" min="0" max="1" step="0.01" value="0.6">
+    </div>
+  </div>
+
+  <audio id="audio" preload="auto"></audio>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  // -------- СЦЕНАРИЙ --------
+  // text: можно с HTML (мы рендерим innerHTML)
+  const slides = [
+    { text: "Привет, Настя!", track: "assets/BirthdayTrack.mp3", video: "assets/Gif.mp4" },                                     // 1
+    { text: "ВСЕ МЕДИАФАЙЛЫ БЫЛИ ВЗЯТЫ ИЗ ТЕЛЕГРАММ КАНАЛА <span style='color:#ff3b30'>@anastasiaaahhh</span>", image: "assets/image0.jpg" }, // 2 (новый)
+    { text: "Сегодня у тебя особенный день...", image: "assets/image1.jpg" },                          // 3
+    { text: "Сегодня ты стала на год старше!", video: "assets/Video1.mp4" },                           // 4
+    { text: "Мы все сегодня здесь собрались, в этом прекрасном месте...", image: "assets/image20.jpg" },// 5
+    { text: "Этой прекрасной компанией...", video: "assets/Video2.mp4", },                              // 6
+    { text: "Чтобы сказать тебе пару важных слов!", image: "assets/image3.jpg", track: "assets/BirthdayTrack2.mp3" }, // 7
+    { text: "Настя, сегодня тебе 16, и это целая маленькая вселенная новых открытий и приключений.", image: "assets/image4.jpg", track: "assets/BirthdayTrack3.mp3" }, // 8
+    { text: "Ты уже не ребёнок, но и ещё не взрослая — самое прекрасное время, когда можно мечтать по-крупному и творить чудеса.", image: "assets/image5.jpg" }, // 9
+    { text: "Пусть твой мир всегда будет таким же ярким и солнечным, как твоя улыбка.", image: "assets/image6.jpg" },  // 10
+    { text: "Желаю, чтобы каждый твой день начинался с радости, а заканчивался ощущением, что ты сделала что-то классное.", image: "assets/image7.jpg" }, // 11
+    { text: "Пусть рядом всегда будут люди, которые тебя понимают, поддерживают и верят в тебя.", image: "assets/image8.jpg" }, // 12
+    { text: "Пусть у тебя будет столько смеха, что даже котики в интернете будут завидовать.", image: "assets/image9.jpg" }, // 13
+    { text: "Пусть сбываются даже те мечты, которые ты пока боишься озвучить.", image: "assets/image10.jpg" }, // 14
+    { text: "Чтобы всё, что казалось сложным, превращалось в лёгкое и интересное приключение.", video: "assets/Video3.mp4" }, // 15
+    { text: "Чтобы твои 16 лет были не просто числом, а началом твоей личной легенды.", image: "assets/image11.jpg" }, // 16
+    { text: "И чтобы в любой момент жизни у тебя была шоколадка под рукой — на всякий случай.", image: "assets/image12.jpg" }, // 17
+    { text: "С днём рождения, Настя! 🎉", video: "assets/Gif2.mp4" } // 18
+  ];
+
+  // -------- DOM --------
+  const img = document.getElementById('img');
+  const vid = document.getElementById('video');
+  const text = document.getElementById('text');
+  const ph = document.getElementById('ph');
+  const nextBtn = document.getElementById('nextBtn');
+  const pp = document.getElementById('pp');
+  const vol = document.getElementById('vol');
+  const audio = document.getElementById('audio');
+
+  // -------- STATE --------
+  let idx = -1;
+  let primed = false;
+  let baseVolume = parseFloat(vol.value || "0.6");
+  const DUCK = 0.5;       // -50% при видео
+  const FADE_MS = 350;    // визуальные фейды
+  const XFADE_MS = 300;   // кросс-фейд музыки
+
+  function primeOnce(){
+    if (primed) return;
+    primed = true;
+    baseVolume = parseFloat(vol.value || "0.6");
+    audio.volume = baseVolume;
+  }
+
+  // --- аудио: плавные переходы/переключения ---
+  function rampVolume(to, ms){
+    return new Promise(res=>{
+      const from = audio.volume, t0 = performance.now();
+      function step(t){
+        const k = Math.min(1, (t - t0) / ms);
+        audio.volume = from + (to - from) * k;
+        if (k < 1) requestAnimationFrame(step); else res();
+      }
+      if (ms<=0) { audio.volume = to; res(); } else requestAnimationFrame(step);
+    });
+  }
+
+  async function crossfadeToTrack(src){
+    await rampVolume(0, XFADE_MS);
+    audio.pause(); audio.currentTime = 0;
+    audio.src = src;
+    try { await audio.play(); } catch(_) {}
+    await rampVolume(baseVolume, XFADE_MS);
+  }
+
+  // --- визуальные фейды ---
+  function fadeOutElements(){
+    return new Promise(res=>{
+      text.style.opacity = 0;
+      img.classList.remove('fade-in');
+      vid.classList.remove('fade-in');
+      setTimeout(res, FADE_MS);
+    });
+  }
+  function fadeInElements(showEl){
+    return new Promise(res=>{
+      if (showEl) showEl.classList.add('fade-in');
+      text.style.opacity = 1;
+      setTimeout(res, FADE_MS);
+    });
+  }
+
+  // --- медиа ---
+  function clearMedia(){
+    img.classList.remove('show','fade-in');
+    vid.classList.remove('show','fade-in');
+    ph.style.opacity = 1; ph.style.display = 'grid';
+    try { vid.pause(); } catch(_) {}
+  }
+
+  async function showSlideMedia(s){
+    clearMedia();
+
+    if (s.video){
+      ph.style.display = 'none';
+      vid.src = s.video;
+      vid.currentTime = 0;
+      vid.classList.add('show');
+      await Promise.resolve(); // следующий кадр
+      vid.classList.add('fade-in');
+
+      // ducking музыки на 50%
+      primeOnce();
+      if (audio.src){
+        baseVolume = parseFloat(vol.value || "0.6");
+        const duckTo = Math.max(0, Math.min(1, baseVolume * DUCK));
+        rampVolume(duckTo, 200);
+      }
+      // запуск видео (пользователь уже кликнул, автоплей должен сработать)
+      vid.play().catch(()=>{});
+      // НЕ перелистываем автоматически после видео — см. твоё условие
+      return vid;
+    }
+
+    if (s.image){
+      ph.style.display = 'none';
+      img.src = s.image;
+      img.classList.add('show');
+      await Promise.resolve();
+      img.classList.add('fade-in');
+
+      // если до этого было видео — вернём базовую громкость
+      if (audio.src && !audio.paused) rampVolume(baseVolume, 250);
+      return img;
+    }
+
+    // просто текст
+    ph.style.display = 'grid';
+    if (audio.src && !audio.paused) rampVolume(baseVolume, 250);
+    return null;
+  }
+
+  async function renderSlide(i){
+    const s = slides[i]; if (!s) return;
+
+    // затухаем текущий слайд
+    await fadeOutElements();
+
+    // текст (поддержка HTML — для красного @)
+    text.innerHTML = s.text;
+
+    // музыка: если указан новый трек — кросс-фейдим
+    primeOnce();
+    if (s.track){
+      if (!audio.src){
+        audio.src = s.track;
+        try { await audio.play(); } catch(_) {}
+        await rampVolume(baseVolume, XFADE_MS);
+      } else {
+        await crossfadeToTrack(s.track);
+      }
+    } else {
+      // если это НЕ видео-слайд и музыка была приглушена — вернуть базу
+      if (!s.video && audio.src && !audio.paused) await rampVolume(baseVolume, 200);
+    }
+
+    // медиа (автоплей видео, ducking)
+    const elToFadeIn = await showSlideMedia(s);
+
+    // проявляем новый слайд
+    await fadeInElements(elToFadeIn);
+
+    // последняя страница — скрываем кнопку
+    nextBtn.style.display = (i >= slides.length - 1) ? 'none' : '';
+  }
+
+  function next(){
+    primeOnce();
+    // если сейчас видео — не трогаем его (вы сами переключаете), но кнопка всё равно отработает на следующий слайд
+    idx = (idx < 0) ? 0 : Math.min(idx + 1, slides.length - 1);
+    renderSlide(idx);
+  }
+
+  // -------- События --------
+  nextBtn.addEventListener('click', next);
+  document.addEventListener('click', (e)=>{
+    if ([nextBtn, pp, vol, vid].includes(e.target)) return; // клик по видео не листает
+    next();
+  });
+
+  pp.addEventListener('click', async ()=>{
+    primeOnce();
+    if (!audio.src){
+      const first = slides.find(s=>s.track);
+      if (first) { audio.src = first.track; try{ await audio.play(); }catch(_){} }
+      return;
+    }
+    if (audio.paused) { try{ await audio.play(); }catch(_){} } else { audio.pause(); }
+  });
+
+  vol.addEventListener('input', ()=>{
+    baseVolume = parseFloat(vol.value || "0.6");
+    // если не на видео-дукинге — применим новый уровень сразу
+    if (vid.classList.contains('show') && !vid.paused){
+      // оставим duck (пропорционально)
+      audio.volume = Math.max(0, Math.min(1, baseVolume * DUCK));
+    } else {
+      audio.volume = baseVolume;
+    }
+  });
+
+  // стартовый текст
+  text.textContent = "Привет, Настя! (кликни, чтобы начать 💛)";
+});
+</script>
+</body>
+</html>
